@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
+<title>TrueGestion</title>
+<meta name="theme-color" content="#1B6B3A"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="TrueGestion"/>
+<!-- Manifest inline via data URI -->
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22TrueGestion%22%2C%22short_name%22%3A%22TrueGestion%22%2C%22description%22%3A%22Gestion%20de%20stock%20pour%20commerce%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231B6B3A%22%2C%22theme_color%22%3A%22%231B6B3A%22%2C%22orientation%22%3A%22portrait%22%2C%22lang%22%3A%22fr%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk%2BM9QDwADhgGAWjR9awAAAABJRU5ErkJggg%3D%3D%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D"/>
+<!-- Icône Apple touch inline -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231B6B3A'/%3E%3Ctext y='.9em' font-size='80' x='10'%3E🛒%3C/text%3E%3C/svg%3E"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#F9FAFB;max-width:430px;margin:0 auto;min-height:100vh;color:#111}
+input,select,button{font-family:Georgia,serif}
+.inp{width:100%;padding:10px 13px;border-radius:9px;border:2px solid #E5E7EB;font-size:14px;background:#F9FAFB;outline:none;color:#111}
+.inp:focus{border-color:#1B6B3A}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:16px;margin-bottom:11px}
+.btn{border:none;border-radius:11px;font-weight:700;font-size:14px;padding:12px 18px;cursor:pointer;font-family:Georgia,serif}
+.g{background:#1B6B3A;color:#fff}.full{width:100%}.sm{font-size:12px;padding:7px 14px}
+.badge{border-radius:20px;font-size:10px;font-weight:700;padding:2px 9px;border:1px solid}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.sep{border-bottom:1px solid #F3F4F6;padding:8px 0}
+.lbl{font-size:11px;font-weight:700;color:#374151;display:block;margin-bottom:4px}
+.sb-wrap{background:#F3F4F6;border-radius:7px;height:9px;overflow:hidden;margin-top:5px}
+.sb{height:100%;border-radius:7px}
+.bc{display:flex;align-items:flex-end;gap:4px;height:80px}
+.bi{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bf{width:100%;background:#1B6B3A;border-radius:4px 4px 0 0}
+.bl{font-size:9px;color:#9CA3AF}
+.ff{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fb{padding:4px 11px;border-radius:20px;font-size:10px;font-weight:700;border:2px solid #E5E7EB;background:#fff;color:#6B7280;cursor:pointer}
+.fb.on{border-color:#1B6B3A;background:#1B6B3A;color:#fff}
+.pc{background:#fff;border-radius:13px;padding:13px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;border:1px solid #eee}
+.tb{background:#1B6B3A;border-radius:11px;padding:14px;text-align:center;margin-bottom:12px}
+#nb{position:fixed;bottom:0;left:0;right:0;z-index:999;background:#fff;border-top:2px solid #E5E7EB;display:flex;justify-content:center;box-shadow:0 -4px 20px rgba(0,0,0,.1);}
+.nb{flex:1;max-width:86px;padding:8px 4px 8px;background:none;border:none;border-top:3px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nb.on{border-top-color:#1B6B3A}
+.ni{font-size:18px}.nl{font-size:9px;color:#9CA3AF;font-family:sans-serif}
+.nb.on .nl{font-weight:700;color:#1B6B3A}
+#topbar{background:#1B6B3A;padding:13px 16px 11px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+#mn{padding:16px 13px 90px}
+.pg{min-height:100vh;background:linear-gradient(150deg,#0A3D1F,#1B6B3A 55%,#0F5132);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.bx{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.db{width:100%;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:9px;padding:8px 13px;margin-bottom:7px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.ci{width:100%;padding:14px;border-radius:10px;border:2px solid #E5E7EB;font-size:18px;font-weight:700;text-align:center;letter-spacing:3px;font-family:monospace;color:#111;background:#F9FAFB;outline:none;text-transform:uppercase}
+.ci:focus{border-color:#1B6B3A}
+.tr{background:linear-gradient(90deg,#F97316,#EA580C);color:#fff;padding:8px 14px;font-size:11px;font-weight:700;text-align:center;position:sticky;top:56px;z-index:98}
+.so{border:2px solid #E5E7EB;border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+.so.on{border-color:#1B6B3A;background:#F0FDF4}
+.tag{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0;border-radius:20px;font-size:10px;font-weight:700;padding:2px 9px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ── LICENCES ──────────────────────────────────────────────────────────────────
+const LIC=['221829ff6d6d4779','82bb3897579c1872','d6207fe8a96bcb3a','7b6815c965349788','41652c52d1a2dbb9','3f3a9de39eb6f91b','aa590a3694f3cdc9','df5d8dbf72c74e95','af15cebb79d7d49c','cae4305fb2367d8a','86b4f890248122c4','976ac4cfe4aeae95','f30aa8971c8f156e','2e554139f10625d1','802d5b82ca5f834c','66df5aeb0525729f','29a797b6a6edbce3','f9088079d27c8fa3','901fd8cfeecd141a','60af06e01c021a97'];
+const DUR=72*60*60*1000, WA="22507000000";
+
+// ── DONNÉES PAR DÉFAUT ────────────────────────────────────────────────────────
+const DEF_CMP=[
+  {id:1,nom:"Amadou Diallo",tel:"0600000001",code:"1111",niv:1,role:"Vendeur"},
+  {id:2,nom:"Fatoumata Koné",tel:"0600000002",code:"2222",niv:2,role:"Gestionnaire"},
+  {id:3,nom:"Ibrahim Touré",tel:"0600000003",code:"3333",niv:3,role:"Administrateur"}
+];
+const DEF_PRD=[
+  {id:1,nom:"Riz (sac 25kg)",cat:"Céréales",stk:45,sn:10,sx:50,pa:12000,pv:14500,u:"sac"},
+  {id:2,nom:"Huile (bidon 5L)",cat:"Huiles",stk:8,sn:10,sx:40,pa:6500,pv:7500,u:"bidon"},
+  {id:3,nom:"Sucre (kg)",cat:"Épicerie",stk:3,sn:20,sx:100,pa:800,pv:950,u:"kg"},
+  {id:4,nom:"Farine (sac 50kg)",cat:"Céréales",stk:22,sn:5,sx:30,pa:18000,pv:21000,u:"sac"},
+  {id:5,nom:"Lait concentré",cat:"Laitier",stk:60,sn:20,sx:120,pa:650,pv:850,u:"boîte"},
+  {id:6,nom:"Tomate concentrée",cat:"Conserves",stk:1,sn:15,sx:80,pa:350,pv:500,u:"boîte"},
+  {id:7,nom:"Café (250g)",cat:"Boissons",stk:14,sn:10,sx:60,pa:2200,pv:2800,u:"paquet"},
+  {id:8,nom:"Sel (kg)",cat:"Épicerie",stk:35,sn:10,sx:80,pa:200,pv:300,u:"kg"}
+];
+
+// ── SAUVEGARDE / CHARGEMENT ───────────────────────────────────────────────────
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+
+// ── DONNÉES PERSISTANTES ──────────────────────────────────────────────────────
+let CMP  = load("tg_cmp", DEF_CMP);
+let PRD  = load("tg_prd", DEF_PRD);
+let VNT  = load("tg_vnt", []);
+let CFG  = load("tg_cfg", {nom:"", waNum:"+225 07 00 00 00 00", heureAlerte:"18:00", devise:"F CFA"});
+
+function saveCmp(){save("tg_cmp",CMP);}
+function savePrd(){save("tg_prd",PRD);}
+function saveVnt(){save("tg_vnt",VNT);}
+function saveCfg(){save("tg_cfg",CFG);}
+
+// ── ÉTAT UI ───────────────────────────────────────────────────────────────────
+let USR=null,TAB="dash",PV="liste",PS=null,PF="tous",PR="",VV="liste",VP="",VQ="",VOK=false;
+let SE=1,ST="nom",SV="";
+let UV="liste",US=null; // Users view
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const F=n=>n.toLocaleString("fr-FR")+" "+(CFG.devise||"F CFA");
+const TD=()=>new Date().toISOString().split("T")[0];
+const NH=()=>new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+function nv(p){const r=p.stk/p.sx;if(p.stk<=0)return{c:"#EF4444",bg:"#FEE2E2",lb:"Rupture"};if(r<=.1)return{c:"#EF4444",bg:"#FEE2E2",lb:"Critique"};if(r<=.25)return{c:"#3B82F6",bg:"#DBEAFE",lb:"Bas"};if(r<=.55)return{c:"#EAB308",bg:"#FEF9C3",lb:"Moyen"};return{c:"#22C55E",bg:"#DCFCE7",lb:"Bon"};}
+function bg(n){return`<span class="badge" style="background:${n.bg};color:${n.c};border-color:${n.c}44">${n.lb}</span>`;}
+
+// ── LICENCE & SETUP ───────────────────────────────────────────────────────────
+function gNom(){return CFG.nom||"";}
+function sNom(v){CFG.nom=v;saveCfg();}
+function setupFait(){return!!CFG.nom;}
+function gI(){let d=localStorage.getItem("tg_i");if(!d){d=Date.now().toString();localStorage.setItem("tg_i",d);}return parseInt(d);}
+function lOk(){return localStorage.getItem("tg_l")==="ok";}
+function rst(){return Math.max(0,gI()+DUR-Date.now());}
+function exp(){return!lOk()&&rst()<=0;}
+function fT(ms){const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);return h+"h "+m+"min";}
+async function hC(c){const cl=c.trim().toUpperCase().replace(/\s/g,"");const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(cl));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16);}
+async function valLic(c){return LIC.includes(await hC(c));}
+function fIC(e){let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(v.length>4)v=v.slice(0,4)+"-"+v.slice(4);if(v.length>9)v=v.slice(0,9)+"-"+v.slice(9);e.target.value=v.slice(0,14);}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function R(){
+  const a=document.getElementById("app");
+  if(!setupFait()){a.innerHTML=sH();bS();return;}
+  if(exp()){a.innerHTML=bkH();bBk();return;}
+  if(!USR){a.innerHTML=lgH();bA();return;}
+  a.innerHTML=aH();bA();
+}
+
+// ── SETUP ─────────────────────────────────────────────────────────────────────
+function sH(){
+  const ds=[1,2].map(i=>`<span style="width:8px;height:8px;border-radius:50%;background:${SE===i?"#1B6B3A":"#E5E7EB"};display:inline-block;margin:0 3px"></span>`).join("");
+  if(SE===1)return`<div class="pg"><div style="text-align:center;margin-bottom:28px"><div style="font-size:50px">🛒</div><h1 style="color:#fff;font-size:28px;margin:6px 0 0;letter-spacing:-1px">TrueGestion</h1><p style="color:#86EFAC;margin:5px 0 0;font-size:11px;letter-spacing:2px">CONFIGURATION INITIALE</p></div><div class="bx"><div style="text-align:center;margin-bottom:16px">${ds}</div><h2 style="font-size:17px;font-weight:bold;text-align:center;margin-bottom:6px">Bienvenue !</h2><p style="font-size:13px;color:#6B7280;text-align:center;margin-bottom:20px;line-height:1.6">Comment souhaitez-vous identifier votre activité ?</p><div class="so ${ST==="nom"?"on":""}" id="o-nom"><div style="font-weight:700;font-size:14px;color:#111;margin-bottom:2px">🏪 Nom de ma structure</div><div style="font-size:11px;color:#9CA3AF">Ex : Épicerie Centrale, Boutique Al Amine…</div></div><div class="so ${ST==="act"?"on":""}" id="o-act"><div style="font-weight:700;font-size:14px;color:#111;margin-bottom:2px">📦 Type d'activité</div><div style="font-size:11px;color:#9CA3AF">Ex : Commerce Général, Grossiste…</div></div><button class="btn g full" id="btn-ns" style="margin-top:8px">Continuer →</button></div></div>`;
+  const sugg=["Épicerie & Alimentation","Commerce Général","Grossiste","Supermarché","Boulangerie","Pharmacie","Quincaillerie","Textile & Habillement"];
+  return`<div class="pg"><div style="text-align:center;margin-bottom:28px"><div style="font-size:50px">🛒</div><h1 style="color:#fff;font-size:28px;margin:6px 0 0;letter-spacing:-1px">TrueGestion</h1><p style="color:#86EFAC;margin:5px 0 0;font-size:11px;letter-spacing:2px">CONFIGURATION INITIALE</p></div><div class="bx"><div style="text-align:center;margin-bottom:14px">${ds}</div><button style="background:none;border:none;color:#6B7280;font-size:13px;cursor:pointer;margin-bottom:12px" id="btn-ps">← Retour</button><h2 style="font-size:17px;font-weight:bold;margin-bottom:6px">${ST==="nom"?"Nom de votre structure":"Type d'activité"}</h2><p style="font-size:13px;color:#6B7280;margin-bottom:14px;line-height:1.6">${ST==="nom"?"Entrez le nom complet de votre commerce.":"Choisissez ou saisissez votre activité."}</p>${ST==="act"?`<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px">${sugg.map(s=>`<button class="sg" data-v="${s}" style="padding:6px 12px;border-radius:20px;border:1px solid #E5E7EB;background:#F9FAFB;font-size:12px;cursor:pointer;font-family:Georgia,serif">${s}</button>`).join("")}</div>`:""}<label class="lbl">${ST==="nom"?"Nom de la structure *":"Activité *"}</label><input id="inp-sv" class="inp" placeholder="${ST==="nom"?"Ex: Épicerie Centrale Diallo":"Ex: Épicerie & Alimentation"}" value="${SV}" style="margin-bottom:8px;font-size:15px"/><p id="s-err" style="color:#EF4444;font-size:12px;margin-bottom:8px;display:none">Veuillez saisir un nom.</p><div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:12px;margin-bottom:14px"><div style="font-size:11px;color:#166534;font-weight:700;margin-bottom:6px">Aperçu :</div><div style="background:#1B6B3A;border-radius:8px;padding:8px 12px"><div style="font-size:13px;font-weight:bold;color:#fff">TrueGestion</div><div id="prv" style="font-size:9px;color:#86EFAC;letter-spacing:1.5px;text-transform:uppercase">${SV||"Votre nom ici"}</div></div></div><button class="btn g full" id="btn-ss">✅ Lancer l'application</button></div></div>`;
+}
+
+// ── BLOCAGE ───────────────────────────────────────────────────────────────────
+function bkH(){return`<div style="min-height:100vh;background:linear-gradient(160deg,#1a0a00,#7c2d12 60%,#431407);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px"><div style="text-align:center;margin-bottom:24px"><div style="font-size:48px">🔒</div><h1 style="color:#fff;font-size:26px;margin:8px 0 4px">TrueGestion</h1><p style="color:#FCA5A5;font-size:11px;text-transform:uppercase;margin-top:4px">PÉRIODE D'ESSAI TERMINÉE</p></div><div style="background:#fff;border-radius:22px;padding:28px;width:100%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center"><div style="font-size:36px;margin-bottom:10px">⏰</div><h2 style="font-size:17px;font-weight:bold;margin-bottom:8px">Essai de 72h terminé</h2><p style="font-size:13px;color:#6B7280;margin-bottom:18px;line-height:1.6">Entrez votre code de licence ou contactez-nous pour continuer.</p><div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:12px;margin-bottom:18px;text-align:left"><div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:4px">💰 Comment obtenir un code ?</div><div style="font-size:12px;color:#78350F;line-height:1.7">1. Contactez-nous sur WhatsApp<br/>2. Effectuez le paiement<br/>3. Recevez votre code instantanément</div></div><label class="lbl" style="text-align:left">Code de licence</label><input id="inp-l" class="ci" placeholder="XXXX-XXXX-XXXX" maxlength="14" style="margin-bottom:8px"/><p id="l-err" style="color:#EF4444;font-size:12px;text-align:center;margin-bottom:8px;display:none"></p><p id="l-ok" style="color:#1B6B3A;font-size:12px;text-align:center;margin-bottom:8px;display:none">✅ Activation en cours...</p><button class="btn g full" id="btn-al" style="margin-bottom:10px">🔓 Activer la licence</button><a href="https://wa.me/${WA}?text=Bonjour%2C%20licence%20TrueGestion" target="_blank" style="display:block;background:#25D366;color:#fff;text-align:center;padding:12px;border-radius:11px;font-weight:700;font-size:14px;text-decoration:none">📱 Contacter sur WhatsApp</a></div></div>`;}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+function lgH(){const r=rst(),e=!lOk()&&r>0;return`<div class="pg"><div style="text-align:center;margin-bottom:28px"><div style="font-size:50px">🛒</div><h1 style="color:#fff;font-size:28px;margin:6px 0 0;letter-spacing:-1px">TrueGestion</h1><p style="color:#86EFAC;margin:5px 0 0;font-size:11px;letter-spacing:2px;text-transform:uppercase">${gNom()}</p>${e?`<div style="background:rgba(249,115,22,.9);color:#fff;border-radius:20px;font-size:11px;font-weight:700;padding:4px 16px;margin-top:10px;display:inline-block">⏱ Essai — ${fT(r)} restant(s)</div>`:`<div style="background:#22C55E;color:#fff;border-radius:20px;font-size:11px;font-weight:700;padding:4px 16px;margin-top:10px;display:inline-block">✅ Licence activée</div>`}</div><div class="bx"><h2 style="margin:0 0 18px;font-size:17px;text-align:center">Connexion</h2><label class="lbl">Numéro de téléphone</label><input id="i-tel" class="inp" placeholder="Ex: 0600000001" style="margin-bottom:12px"/><label class="lbl">Code secret</label><input id="i-cod" class="inp" type="password" placeholder="••••" style="margin-bottom:12px"/><p id="lg-err" style="color:#EF4444;font-size:12px;text-align:center;margin:0 0 10px;display:none"></p><button class="btn g full" id="btn-lg">Se connecter</button><div style="border-top:1px solid #E5E7EB;margin-top:18px;padding-top:14px"><p style="font-size:10px;color:#9CA3AF;text-align:center;margin-bottom:10px;font-weight:700;letter-spacing:1px">COMPTES DISPONIBLES</p>${CMP.map(c=>`<button class="db" data-t="${c.tel}" data-c="${c.code}"><span style="font-size:13px;font-weight:700;color:#166534">${c.nom}</span><span style="font-size:11px;color:#6B7280">${c.role}</span></button>`).join("")}</div></div></div>`;}
+
+// ── APP SHELL ─────────────────────────────────────────────────────────────────
+function aH(){
+  const al=PRD.filter(p=>["Critique","Rupture"].includes(nv(p).lb)).length,r=rst(),e=!lOk()&&r>0;
+  const tabs=[{id:"dash",l:"Accueil",i:"🏠"},{id:"produits",l:"Produits",i:"📦"},{id:"ventes",l:"Ventes",i:"🧾"},{id:"rapports",l:"Rapports",i:"📊"},{id:"compte",l:"Compte",i:"👤"}];
+  return`${e?`<div class="tr">⏱ Essai — <strong>${fT(r)}</strong> restant(s) &nbsp;·&nbsp;<span id="btn-bb" style="cursor:pointer;text-decoration:underline">Acheter</span></div>`:""}
+<div id="topbar"><div><div style="font-size:16px;font-weight:bold;color:#fff;letter-spacing:-.5px">TrueGestion</div><div style="font-size:9px;color:#86EFAC;letter-spacing:1.5px;text-transform:uppercase;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${gNom()}</div></div><div style="display:flex;align-items:center;gap:9px">${al>0?`<div style="background:#EF4444;color:#fff;border-radius:20px;font-size:10px;font-weight:700;padding:2px 9px">⚠️ ${al}</div>`:""}<div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:bold">${USR.nom[0]}</div></div></div>
+<div id="mn">${TAB==="dash"?dH():TAB==="produits"?pH():TAB==="ventes"?vH():TAB==="rapports"?rH():cH()}</div>
+<div id="nb">${tabs.map(o=>`<button class="nb ${TAB===o.id?"on":""}" data-t="${o.id}"><span class="ni">${o.i}</span><span class="nl">${o.l}</span></button>`).join("")}</div>`;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function dH(){
+  const cJ=VNT.filter(v=>v.dt===TD()).reduce((s,v)=>s+v.tot,0),cT=VNT.reduce((s,v)=>s+v.tot,0);
+  const al=PRD.filter(p=>["Critique","Rupture","Bas"].includes(nv(p).lb));
+  const bv=[43500,52200,42000,38000,44000,72000,30000],bm=Math.max(...bv),bl=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+  const pd=[{n:"Céréales",v:35,c:"#1B6B3A"},{n:"Huiles",v:20,c:"#22C55E"},{n:"Épicerie",v:18,c:"#86EFAC"},{n:"Laitier",v:15,c:"#3B82F6"},{n:"Conserves",v:12,c:"#EAB308"}];
+  let pie="",ac=0;const rr=36,cx=40,cy=40;pd.forEach(d=>{const a=d.v/100*2*Math.PI,x1=cx+rr*Math.sin(ac),y1=cy-rr*Math.cos(ac);ac+=a;const x2=cx+rr*Math.sin(ac),y2=cy-rr*Math.cos(ac),la=a>Math.PI?1:0;pie+=`<path d="M${cx},${cy} L${x1},${y1} A${rr},${rr} 0 ${la},1 ${x2},${y2} Z" fill="${d.c}"/>`;});
+  return`<div style="margin-bottom:16px"><p style="font-size:12px;color:#6B7280">Bonjour,</p><h2 style="font-size:21px;font-weight:bold;margin:2px 0 0">${USR.nom} 👋</h2><p style="font-size:11px;color:#9CA3AF;margin:2px 0 0">${USR.role} · ${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</p></div>
+<div class="g2" style="margin-bottom:11px">${[{l:"CA aujourd'hui",v:F(cJ),i:"💰",bg:"#ECFDF5",c:"#065F46"},{l:"CA total",v:F(cT),i:"📈",bg:"#EFF6FF",c:"#1E40AF"},{l:"Produits",v:PRD.length,i:"📦",bg:"#FFF7ED",c:"#9A3412"},{l:"Alertes",v:al.length,i:"⚠️",bg:"#FEF2F2",c:"#991B1B"}].map(s=>`<div style="background:${s.bg};border-radius:13px;padding:13px;border:1px solid ${s.c}22"><div style="font-size:20px;margin-bottom:5px">${s.i}</div><div style="font-size:16px;font-weight:bold;color:${s.c}">${s.v}</div><div style="font-size:10px;color:#6B7280;margin-top:2px">${s.l}</div></div>`).join("")}</div>
+${al.length>0?`<div class="card" style="background:#FEF2F2;border:1px solid #FECACA"><h3 style="margin:0 0 9px;font-size:12px;font-weight:700;color:#991B1B">⚠️ Alertes stock (${al.length})</h3>${al.slice(0,3).map(p=>{const n=nv(p);return`<div class="row" style="margin-bottom:6px"><span style="font-size:12px">${p.nom}</span><div style="display:flex;gap:5px;align-items:center"><span style="font-size:11px;color:#6B7280">${p.stk} ${p.u}(s)</span>${bg(n)}</div></div>`;}).join("")}</div>`:""}
+<div class="card"><h3 style="margin:0 0 10px;font-size:12px;font-weight:700">📊 Ventes semaine</h3><div class="bc">${bv.map((v,i)=>`<div class="bi"><div class="bf" style="height:${Math.round((v/bm)*70)}px"></div><span class="bl">${bl[i]}</span></div>`).join("")}</div></div>
+<div class="card"><h3 style="margin:0 0 10px;font-size:12px;font-weight:700">🥧 Par catégorie</h3><div style="display:flex;align-items:center;gap:14px"><svg width="80" height="80" viewBox="0 0 80 80">${pie}</svg><div style="flex:1;display:flex;flex-direction:column;gap:4px">${pd.map(d=>`<div style="display:flex;align-items:center;gap:6px"><div style="width:8px;height:8px;border-radius:2px;background:${d.c};flex-shrink:0"></div><span style="font-size:10px;flex:1">${d.n}</span><span style="font-size:10px;font-weight:700">${d.v}%</span></div>`).join("")}</div></div></div>
+<div class="card"><h3 style="margin:0 0 9px;font-size:12px;font-weight:700">🧾 Dernières ventes</h3>${VNT.length===0?`<p style="font-size:13px;color:#9CA3AF;text-align:center;padding:16px 0">Aucune vente enregistrée</p>`:[...VNT].reverse().slice(0,4).map(v=>`<div class="row sep"><div><div style="font-size:13px;font-weight:600">${v.nom}</div><div style="font-size:10px;color:#9CA3AF">${v.qte} unité(s) · ${v.dt} à ${v.h}</div></div><div style="font-size:13px;font-weight:700;color:#1B6B3A">${F(v.tot)}</div></div>`).join("")}</div>`;}
+
+// ── PRODUITS ──────────────────────────────────────────────────────────────────
+function pH(){
+  // Formulaire ajout/modification
+  if(PV==="add"||PV==="edit"){
+    const ed=PV==="edit"&&PS;
+    return`<div style="display:flex;align-items:center;gap:11px;margin-bottom:18px"><button style="background:none;border:none;font-size:22px;cursor:pointer" id="btn-bp">←</button><h2 style="font-size:18px;font-weight:bold">${ed?"Modifier le produit":"Nouveau produit"}</h2></div>
+<div class="card">
+  <label class="lbl">Nom du produit *</label><input class="inp" id="f-n" value="${ed?PS.nom:""}" placeholder="Ex: Riz basmati 5kg" style="margin-bottom:12px"/>
+  <label class="lbl">Unité</label><input class="inp" id="f-u" value="${ed?PS.u:""}" placeholder="kg, sac, boîte…" style="margin-bottom:12px"/>
+  <label class="lbl">Catégorie</label>
+  <select class="inp" id="f-c" style="margin-bottom:12px"><option value="">-- Choisir --</option>${["Céréales","Huiles","Épicerie","Laitier","Conserves","Boissons","Divers"].map(c=>`<option ${ed&&PS.cat===c?"selected":""}>${c}</option>`).join("")}</select>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+    ${[["Stock actuel","f-s",ed?PS.stk:""],["Stock min.","f-sm",ed?PS.sn:""],["Stock max.","f-sx",ed?PS.sx:""]].map(([l,i,v])=>`<div><label class="lbl" style="font-size:10px">${l}</label><input class="inp" id="${i}" type="number" value="${v}" style="padding:8px 9px;font-size:13px"/></div>`).join("")}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    ${[["Prix achat","f-pa",ed?PS.pa:""],["Prix vente","f-pv",ed?PS.pv:""]].map(([l,i,v])=>`<div><label class="lbl" style="font-size:10px">${l} (${CFG.devise||"F"})</label><input class="inp" id="${i}" type="number" value="${v}" style="padding:8px 9px;font-size:13px"/></div>`).join("")}
+  </div>
+</div>
+<button class="btn g full" id="btn-sp">${ed?"💾 Enregistrer les modifications":"✅ Ajouter le produit"}</button>
+${ed?`<button class="btn full" style="background:#EF4444;color:#fff;margin-top:8px" id="btn-dp">🗑 Supprimer ce produit</button>`:""}`;
+  }
+
+  // Détail produit
+  if(PV==="det"&&PS){
+    const p=PS,n=nv(p),rt=Math.min((p.stk/p.sx)*100,100);
+    return`<div style="display:flex;align-items:center;gap:11px;margin-bottom:18px"><button style="background:none;border:none;font-size:22px;cursor:pointer" id="btn-bp">←</button><h2 style="font-size:17px;font-weight:bold;flex:1">${p.nom}</h2>${bg(n)}</div>
+<div class="card">
+  <div style="margin-bottom:12px"><div class="row" style="margin-bottom:5px"><span style="font-size:12px;color:#6B7280">Niveau de stock</span><span style="font-size:12px;font-weight:700;color:${n.c}">${p.stk} / ${p.sx} ${p.u}(s)</span></div><div class="sb-wrap"><div class="sb" style="width:${rt}%;background:${n.c}"></div></div></div>
+  ${[["Catégorie",p.cat],["Stock minimum",`${p.sn} ${p.u}(s)`],["Prix achat",F(p.pa)],["Prix vente",F(p.pv)],["Marge bénéfice",F(p.pv-p.pa)]].map(([l,v])=>`<div class="row sep"><span style="font-size:12px;color:#6B7280">${l}</span><span style="font-size:12px;font-weight:600">${v}</span></div>`).join("")}
+</div>
+${USR.niv>=2?`<div class="card"><h3 style="margin:0 0 12px;font-size:12px;font-weight:700">📥 Ajouter au stock</h3><div style="display:grid;grid-template-columns:2fr 1fr;gap:8px"><input class="inp" id="inp-e" type="number" placeholder="Quantité à ajouter"/><button class="btn g" id="btn-e" style="padding:10px">Confirmer</button></div></div>`:""}
+${USR.niv>=3?`<button class="btn full" style="background:#F97316;color:#fff;margin-top:0" id="btn-edp">✏️ Modifier ce produit</button>`:""}`;
+  }
+
+  // Liste produits
+  const lst=PRD.filter(p=>p.nom.toLowerCase().includes(PR.toLowerCase())&&(PF==="tous"||nv(p).lb===PF));
+  return`<div class="row" style="margin-bottom:13px"><h2 style="font-size:19px;font-weight:bold">Produits <span style="font-size:13px;color:#9CA3AF;font-weight:400">(${PRD.length})</span></h2>${USR.niv>=2?`<button class="btn g sm" id="btn-ap">+ Ajouter</button>`:""}</div>
+<input class="inp" id="inp-r" placeholder="🔍 Rechercher un produit..." value="${PR}" style="margin-bottom:9px"/>
+<div class="ff">${["tous","Bon","Moyen","Bas","Critique","Rupture"].map(f=>`<button class="fb ${PF===f?"on":""}" data-f="${f}">${f==="tous"?"Tous":f}</button>`).join("")}</div>
+${lst.length===0?`<div style="text-align:center;padding:40px 0;color:#9CA3AF"><div style="font-size:40px;margin-bottom:10px">📦</div><p>Aucun produit trouvé</p></div>`:""}
+${lst.map(p=>{const n=nv(p);return`<div class="pc" data-p="${p.id}" style="border-color:${n.c}33"><div class="row" style="margin-bottom:7px"><div><div style="font-weight:700;font-size:13px">${p.nom}</div><div style="font-size:10px;color:#9CA3AF;margin-top:1px">${p.cat} · ${p.u}</div></div>${bg(n)}</div><div class="row" style="font-size:10px;color:#6B7280;margin-bottom:5px"><span>${p.stk} ${p.u}(s) en stock</span><span>${F(p.pv)}/${p.u}</span></div><div class="sb-wrap"><div class="sb" style="width:${Math.min((p.stk/p.sx)*100,100)}%;background:${n.c}"></div></div></div>`;}).join("")}`;}
+
+// ── VENTES ────────────────────────────────────────────────────────────────────
+function vH(){
+  if(VV==="new"){
+    const pr=PRD.find(p=>p.id===+VP),tt=pr?pr.pv*(+VQ||0):0;
+    if(VOK)return`<div style="text-align:center;padding:48px 20px"><div style="font-size:60px;margin-bottom:12px">✅</div><p style="font-size:17px;font-weight:700;color:#1B6B3A">Vente enregistrée et sauvegardée !</p></div>`;
+    return`<div style="display:flex;align-items:center;gap:11px;margin-bottom:18px"><button style="background:none;border:none;font-size:22px;cursor:pointer" id="btn-bv">←</button><h2 style="font-size:18px;font-weight:bold">Nouvelle vente</h2></div>
+<div class="card">
+  <label class="lbl">Produit *</label>
+  <select class="inp" id="sel-p" style="margin-bottom:12px"><option value="">-- Choisir un produit --</option>${PRD.filter(p=>p.stk>0).map(p=>`<option value="${p.id}" ${+VP===p.id?"selected":""}>${p.nom} (stock: ${p.stk} ${p.u})</option>`).join("")}</select>
+  ${pr?`<div style="background:#F0FDF4;border-radius:9px;padding:9px 13px;margin-bottom:12px;border:1px solid #BBF7D0"><div class="row" style="font-size:12px"><span>Prix unitaire</span><span style="font-weight:700;color:#1B6B3A">${F(pr.pv)}</span></div><div class="row" style="font-size:12px;margin-top:3px"><span>Stock disponible</span><span style="font-weight:700;color:#1B6B3A">${pr.stk} ${pr.u}(s)</span></div></div>`:""}
+  <label class="lbl">Quantité *</label>
+  <input class="inp" id="inp-q" type="number" placeholder="0" value="${VQ}" style="margin-bottom:12px"/>
+  ${tt>0?`<div class="tb"><div style="font-size:11px;color:#86EFAC;margin-bottom:3px">TOTAL À ENCAISSER</div><div style="font-size:24px;font-weight:bold;color:#fff">${F(tt)}</div></div>`:""}
+  <button class="btn g full" id="btn-sv">Enregistrer la vente</button>
+</div>`;
+  }
+  const vJ=VNT.filter(v=>v.dt===TD()),cJ=vJ.reduce((s,v)=>s+v.tot,0);
+  return`<div class="row" style="margin-bottom:13px"><h2 style="font-size:19px;font-weight:bold">Ventes</h2><button class="btn g sm" id="btn-nv">+ Nouvelle</button></div>
+<div class="g2" style="margin-bottom:13px">
+  <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:13px;padding:13px"><div style="font-size:17px;font-weight:bold;color:#1B6B3A">${F(cJ)}</div><div style="font-size:10px;color:#6B7280;margin-top:3px">CA aujourd'hui</div></div>
+  <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:13px;padding:13px"><div style="font-size:17px;font-weight:bold;color:#1E40AF">${vJ.length}</div><div style="font-size:10px;color:#6B7280;margin-top:3px">Transactions du jour</div></div>
+</div>
+<h3 style="margin:0 0 9px;font-size:11px;font-weight:700;color:#9CA3AF;letter-spacing:1px">HISTORIQUE (${VNT.length})</h3>
+${VNT.length===0?`<div style="text-align:center;padding:40px 0;color:#9CA3AF"><div style="font-size:40px;margin-bottom:10px">🧾</div><p>Aucune vente enregistrée</p></div>`:[...VNT].reverse().map(v=>`<div class="card" style="margin-bottom:8px"><div class="row"><div><div style="font-weight:700;font-size:13px">${v.nom}</div><div style="font-size:10px;color:#9CA3AF;margin-top:2px">${v.qte} × ${F(v.pu)} · ${v.dt} à ${v.h}</div><div style="font-size:10px;color:#9CA3AF">Par ${v.ven}</div></div><div style="font-size:14px;font-weight:bold;color:#1B6B3A">${F(v.tot)}</div></div></div>`).join("")}`;}
+
+// ── RAPPORTS ──────────────────────────────────────────────────────────────────
+function rH(){
+  const cT=VNT.reduce((s,v)=>s+v.tot,0),bn=VNT.reduce((s,v)=>{const p=PRD.find(pr=>pr.id===v.pid);return s+(p?(p.pv-p.pa)*v.qte:0);},0),qT=VNT.reduce((s,v)=>s+v.qte,0);
+  const top=PRD.map(p=>({n:p.nom.split("(")[0].trim(),v:VNT.filter(vt=>vt.pid===p.id).reduce((s,vt)=>s+vt.tot,0)})).sort((a,b)=>b.v-a.v).slice(0,5),mT=top[0]?.v||1;
+  const alC=PRD.filter(p=>nv(p).lb!=="Bon").length;
+  const ev=[820000,932000,901000+cT,934000,1290000,1100000],em=Math.max(...ev),el=["Jan","Fév","Mar","Avr","Mai","Jun"];
+  return`<h2 style="margin:0 0 14px;font-size:19px;font-weight:bold">Rapports</h2>
+<div class="g2" style="margin-bottom:11px">${[{l:"Chiffre d'affaires",v:F(cT),i:"💰",bg:"#ECFDF5",c:"#065F46"},{l:"Bénéfice brut",v:F(bn),i:"📈",bg:"#EFF6FF",c:"#1E40AF"},{l:"Qté vendue",v:qT+" u.",i:"📦",bg:"#FFF7ED",c:"#9A3412"},{l:"Transactions",v:VNT.length,i:"🧾",bg:"#FAF5FF",c:"#6B21A8"}].map(x=>`<div style="background:${x.bg};border:1px solid ${x.c}22;border-radius:13px;padding:13px"><div style="font-size:20px;margin-bottom:5px">${x.i}</div><div style="font-size:15px;font-weight:bold;color:${x.c}">${x.v}</div><div style="font-size:10px;color:#6B7280;margin-top:2px">${x.l}</div></div>`).join("")}</div>
+<div class="card"><h3 style="margin:0 0 10px;font-size:12px;font-weight:700">📈 Évolution CA</h3><div class="bc">${ev.map((v,i)=>`<div class="bi"><div class="bf" style="height:${Math.round((v/em)*70)}px"></div><span class="bl">${el[i]}</span></div>`).join("")}</div></div>
+<div class="card"><h3 style="margin:0 0 10px;font-size:12px;font-weight:700">🏆 Top 5 produits</h3>${top.map((p,i)=>`<div style="margin-bottom:9px"><div class="row" style="margin-bottom:3px"><span style="font-size:12px;font-weight:${i===0?700:400}">${i+1}. ${p.n}</span><span style="font-size:12px;font-weight:700;color:#1B6B3A">${F(p.v)}</span></div><div class="sb-wrap"><div class="sb" style="width:${Math.round((p.v/mT)*100)}%;background:${["#1B6B3A","#22C55E","#86EFAC","#BBF7D0","#DCFCE7"][i]}"></div></div></div>`).join("")}</div>
+<div class="card" style="background:#F0FDF4;border:1px solid #BBF7D0"><h3 style="margin:0 0 9px;font-size:12px;font-weight:700;color:#166534">📱 Rapport WhatsApp</h3><div style="background:#fff;border-radius:10px;padding:13px;border:1px solid #BBF7D0;font-size:12px;line-height:1.9;font-family:monospace">🛒 *${gNom()} — ${new Date().toLocaleDateString("fr-FR")}*<br/>💰 CA : ${F(cT)}<br/>🧾 Ventes : ${VNT.length}<br/>⚠️ Alertes : ${alC}<br/><span style="font-size:10px;color:#9CA3AF">_Envoyé par TrueGestion_</span></div>${USR.niv>=3?`<button class="btn full" style="background:#25D366;color:#fff;margin-top:10px" id="btn-wa">📤 Envoyer maintenant</button>`:""}</div>`;}
+
+// ── COMPTE ────────────────────────────────────────────────────────────────────
+function cH(){
+  const la=lOk(),r=rst();
+
+  // Sous-vue : gestion utilisateurs
+  if(UV==="users") return usersH();
+  if(UV==="addUser") return addUserH(false);
+  if(UV==="editUser"&&US) return addUserH(true);
+
+  return`<h2 style="margin:0 0 14px;font-size:19px;font-weight:bold">Mon compte</h2>
+
+<!-- PROFIL -->
+<div class="card">
+  <div style="display:flex;align-items:center;gap:13px;margin-bottom:13px">
+    <div style="width:50px;height:50px;border-radius:50%;background:#1B6B3A;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:bold">${USR.nom[0]}</div>
+    <div><div style="font-weight:700;font-size:15px">${USR.nom}</div><div style="font-size:12px;color:#6B7280">${USR.role} · Niveau ${USR.niv}</div><div style="font-size:11px;color:#9CA3AF">${USR.tel}</div></div>
+  </div>
+  <div style="background:#F0FDF4;border-radius:9px;padding:9px 13px;border:1px solid #BBF7D0;font-size:12px">${["","✅ Consultation des stocks + saisie des ventes","✅ Ventes + entrées de stock + gestion produits","✅ Accès complet : toutes les fonctionnalités"][USR.niv]}</div>
+</div>
+
+<!-- NOM STRUCTURE -->
+<div class="card">
+  <h3 style="margin:0 0 12px;font-size:12px;font-weight:700">🏪 Nom de la structure</h3>
+  <div style="background:#F9FAFB;border:2px solid #E5E7EB;border-radius:9px;padding:10px 13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:14px;font-weight:600">${gNom()}</span>
+    ${USR.niv>=3?`<button id="btn-es" style="background:none;border:none;color:#1B6B3A;font-size:12px;font-weight:700;cursor:pointer">✏️ Modifier</button>`:""}
+  </div>
+  <div id="ez" style="display:none">
+    <input id="inp-ns" class="inp" value="${gNom()}" style="margin-bottom:8px"/>
+    <button class="btn g full" id="btn-ss2">💾 Enregistrer le nom</button>
+  </div>
+</div>
+
+<!-- GESTION UTILISATEURS (admin seulement) -->
+${USR.niv>=3?`<div class="card"><div class="row" style="margin-bottom:12px"><h3 style="font-size:12px;font-weight:700;margin:0">👥 Utilisateurs (${CMP.length})</h3><button class="btn g sm" id="btn-gu">Gérer</button></div>${CMP.map(c=>`<div class="row sep"><div><div style="font-size:13px;font-weight:600">${c.nom}</div><div style="font-size:10px;color:#9CA3AF">${c.tel}</div></div><span style="background:${["#F0FDF4","#EFF6FF","#FEF3C7"][c.niv-1]};color:${["#166534","#1E40AF","#92400E"][c.niv-1]};border-radius:20px;font-size:10px;font-weight:700;padding:2px 9px">${c.role}</span></div>`).join("")}</div>`:""}
+
+<!-- CONFIGURATION (admin) -->
+${USR.niv>=3?`<div class="card"><h3 style="margin:0 0 12px;font-size:12px;font-weight:700">⚙️ Configuration générale</h3>
+  <label class="lbl">Numéro WhatsApp de l'administrateur</label>
+  <input id="cfg-wa" class="inp" value="${CFG.waNum||""}" placeholder="+225 07 00 00 00 00" style="margin-bottom:10px"/>
+  <label class="lbl">Heure d'alerte quotidienne</label>
+  <input id="cfg-h" class="inp" type="time" value="${CFG.heureAlerte||"18:00"}" style="margin-bottom:10px"/>
+  <label class="lbl">Devise</label>
+  <input id="cfg-d" class="inp" value="${CFG.devise||"F CFA"}" placeholder="F CFA" style="margin-bottom:10px"/>
+  <button class="btn g full" id="btn-cfg">💾 Enregistrer la configuration</button>
+</div>`:""}
+
+<!-- LICENCE -->
+<div class="card" style="background:${la?"#F0FDF4":"#FFF7ED"};border:1px solid ${la?"#BBF7D0":"#FED7AA"}">
+  <h3 style="margin:0 0 10px;font-size:12px;font-weight:700;color:${la?"#166534":"#9A3412"}">${la?"✅ Licence activée":"⏱ Mode essai gratuit"}</h3>
+  ${la?`<p style="font-size:12px">Licence active. Merci pour votre confiance !</p>`:`<p style="font-size:12px;margin-bottom:10px">Temps restant : <strong>${fT(r)}</strong></p><label class="lbl">Code de licence</label><input id="inp-lc" class="ci" placeholder="XXXX-XXXX-XXXX" maxlength="14" style="margin-bottom:8px;font-size:15px"/><p id="lc-err" style="color:#EF4444;font-size:12px;text-align:center;margin-bottom:8px;display:none"></p><button class="btn g full" id="btn-alc" style="margin-bottom:8px">🔓 Activer la licence</button><a href="https://wa.me/${WA}?text=Bonjour%2C%20licence%20TrueGestion" target="_blank" style="display:block;background:#25D366;color:#fff;text-align:center;padding:11px;border-radius:11px;font-weight:700;font-size:13px;text-decoration:none">📱 Acheter via WhatsApp</a>`}
+</div>
+
+<button class="btn full" style="background:#EF4444;color:#fff" id="btn-lo">🚪 Se déconnecter</button>`;
+}
+
+// ── GESTION UTILISATEURS ──────────────────────────────────────────────────────
+function usersH(){
+  return`<div style="display:flex;align-items:center;gap:11px;margin-bottom:18px">
+  <button style="background:none;border:none;font-size:22px;cursor:pointer" id="btn-bk-u">←</button>
+  <h2 style="font-size:18px;font-weight:bold;flex:1">Utilisateurs</h2>
+  <button class="btn g sm" id="btn-nu">+ Ajouter</button>
+</div>
+${CMP.map(c=>`<div class="card">
+  <div class="row" style="margin-bottom:8px">
+    <div>
+      <div style="font-weight:700;font-size:14px">${c.nom}</div>
+      <div style="font-size:11px;color:#9CA3AF">${c.tel}</div>
+    </div>
+    <span style="background:${["#F0FDF4","#EFF6FF","#FEF3C7"][c.niv-1]};color:${["#166534","#1E40AF","#92400E"][c.niv-1]};border-radius:20px;font-size:11px;font-weight:700;padding:3px 11px">${c.role}</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn g sm eu" data-id="${c.id}" style="flex:1">✏️ Modifier</button>
+    ${c.id!==USR.id?`<button class="btn sm du" data-id="${c.id}" style="flex:1;background:#EF4444;color:#fff;border:none;border-radius:11px;font-weight:700;cursor:pointer">🗑 Supprimer</button>`:`<div style="flex:1"></div>`}
+  </div>
+</div>`).join("")}`;
+}
+
+function addUserH(edit){
+  const u=edit?US:null;
+  const roles=[["Vendeur",1],["Gestionnaire",2],["Administrateur",3]];
+  return`<div style="display:flex;align-items:center;gap:11px;margin-bottom:18px">
+  <button style="background:none;border:none;font-size:22px;cursor:pointer" id="btn-bk-u">←</button>
+  <h2 style="font-size:18px;font-weight:bold">${edit?"Modifier l'utilisateur":"Nouvel utilisateur"}</h2>
+</div>
+<div class="card">
+  <label class="lbl">Nom complet *</label><input class="inp" id="u-nom" value="${u?u.nom:""}" placeholder="Ex: Amadou Diallo" style="margin-bottom:12px"/>
+  <label class="lbl">Numéro de téléphone *</label><input class="inp" id="u-tel" value="${u?u.tel:""}" placeholder="Ex: 0600000001" style="margin-bottom:12px"/>
+  <label class="lbl">Code secret (4 chiffres) *</label><input class="inp" id="u-code" type="password" value="${u?u.code:""}" placeholder="Ex: 1234" maxlength="6" style="margin-bottom:12px"/>
+  <label class="lbl">Rôle *</label>
+  <select class="inp" id="u-niv" style="margin-bottom:12px">
+    ${roles.map(([r,n])=>`<option value="${n}" ${u&&u.niv===n?"selected":""}>${r}</option>`).join("")}
+  </select>
+</div>
+<button class="btn g full" id="btn-su">${edit?"💾 Enregistrer les modifications":"✅ Créer l'utilisateur"}</button>`;
+}
+
+// ── BIND SETUP ────────────────────────────────────────────────────────────────
+function bS(){
+  const on=document.getElementById("o-nom"),oa=document.getElementById("o-act");
+  if(on)on.onclick=()=>{ST="nom";R();};
+  if(oa)oa.onclick=()=>{ST="act";R();};
+  const bn=document.getElementById("btn-ns");if(bn)bn.onclick=()=>{SE=2;R();};
+  const bp=document.getElementById("btn-ps");if(bp)bp.onclick=()=>{SE=1;R();};
+  document.querySelectorAll(".sg").forEach(b=>{b.onclick=()=>{const i=document.getElementById("inp-sv");if(i){i.value=b.dataset.v;SV=b.dataset.v;upP();}};});
+  const inp=document.getElementById("inp-sv");if(inp){inp.oninput=e=>{SV=e.target.value;upP();};inp.focus();}
+  const bs=document.getElementById("btn-ss");
+  if(bs)bs.onclick=()=>{const v=(document.getElementById("inp-sv")?.value||"").trim();if(!v){const e=document.getElementById("s-err");if(e)e.style.display="block";return;}sNom(v);SE=1;SV="";R();};
+}
+function upP(){const p=document.getElementById("prv"),v=(document.getElementById("inp-sv")?.value||"").trim();if(p)p.textContent=v||"Votre nom ici";}
+
+// ── BIND BLOCAGE ──────────────────────────────────────────────────────────────
+function bBk(){
+  const i=document.getElementById("inp-l");if(i)i.oninput=fIC;
+  const b=document.getElementById("btn-al");
+  if(b)b.onclick=async()=>{const c=document.getElementById("inp-l").value,ok=await valLic(c),oe=document.getElementById("l-ok"),er=document.getElementById("l-err");if(ok){oe.style.display="block";er.style.display="none";localStorage.setItem("tg_l","ok");setTimeout(R,1500);}else{er.textContent="❌ Code invalide.";er.style.display="block";oe.style.display="none";}};
+}
+
+// ── BIND APP ──────────────────────────────────────────────────────────────────
+function bA(){
+  // Login
+  const bl=document.getElementById("btn-lg");
+  if(bl){
+    bl.onclick=()=>{const t=document.getElementById("i-tel").value.trim(),c=document.getElementById("i-cod").value.trim(),u=CMP.find(x=>x.tel===t&&x.code===c);if(u){USR=u;R();}else{const e=document.getElementById("lg-err");e.textContent="Numéro ou code incorrect.";e.style.display="block";}};
+    document.querySelectorAll(".db").forEach(b=>{b.onclick=()=>{document.getElementById("i-tel").value=b.dataset.t;document.getElementById("i-cod").value=b.dataset.c;};});
+  }
+  // Nav
+  document.querySelectorAll(".nb").forEach(b=>{b.onclick=()=>{TAB=b.dataset.t;PV="liste";VV="liste";UV="liste";R();};});
+  const blo=document.getElementById("btn-lo");if(blo)blo.onclick=()=>{USR=null;TAB="dash";R();};
+  // Banner
+  const bbb=document.getElementById("btn-bb");if(bbb)bbb.onclick=()=>{TAB="compte";R();};
+
+  // ── PRODUITS
+  const bap=document.getElementById("btn-ap");if(bap)bap.onclick=()=>{PV="add";PS=null;R();};
+  const bbp=document.getElementById("btn-bp");if(bbp)bbp.onclick=()=>{PV="liste";PS=null;R();};
+  document.querySelectorAll(".pc").forEach(c=>{c.onclick=()=>{PS=PRD.find(p=>p.id===+c.dataset.p);PV="det";R();};});
+  document.querySelectorAll(".fb").forEach(b=>{b.onclick=()=>{PF=b.dataset.f;R();};});
+  const ir=document.getElementById("inp-r");if(ir)ir.oninput=e=>{PR=e.target.value;R();};
+
+  // Sauvegarder produit (ajout ou modif)
+  const bsp=document.getElementById("btn-sp");
+  if(bsp)bsp.onclick=()=>{
+    const nom=document.getElementById("f-n").value.trim(),stk=document.getElementById("f-s").value;
+    if(!nom||!stk){alert("Le nom et le stock sont obligatoires.");return;}
+    const obj={nom,cat:document.getElementById("f-c").value||"Divers",stk:+stk,sn:+document.getElementById("f-sm").value||5,sx:+document.getElementById("f-sx").value||100,pa:+document.getElementById("f-pa").value||0,pv:+document.getElementById("f-pv").value||0,u:document.getElementById("f-u").value||"unité"};
+    if(PV==="edit"&&PS){PRD=PRD.map(p=>p.id===PS.id?{...p,...obj}:p);}
+    else{obj.id=Date.now();PRD.push(obj);}
+    savePrd();PV="liste";PS=null;R();
+  };
+  // Supprimer produit
+  const bdp=document.getElementById("btn-dp");
+  if(bdp)bdp.onclick=()=>{if(!confirm(`Supprimer "${PS.nom}" ?`))return;PRD=PRD.filter(p=>p.id!==PS.id);savePrd();PV="liste";PS=null;R();};
+  // Modifier produit
+  const bedp=document.getElementById("btn-edp");if(bedp)bedp.onclick=()=>{PV="edit";R();};
+  // Entrée stock
+  const be=document.getElementById("btn-e");
+  if(be)be.onclick=()=>{const q=+document.getElementById("inp-e").value;if(!q||q<=0)return;PRD=PRD.map(p=>p.id===PS.id?{...p,stk:p.stk+q}:p);PS={...PS,stk:PS.stk+q};savePrd();alert(`✅ +${q} ${PS.u}(s) ajouté(s) au stock !`);R();};
+
+  // ── VENTES
+  const bnv=document.getElementById("btn-nv");if(bnv)bnv.onclick=()=>{VV="new";VP="";VQ="";R();};
+  const bbv=document.getElementById("btn-bv");if(bbv)bbv.onclick=()=>{VV="liste";R();};
+  const sp=document.getElementById("sel-p");if(sp)sp.onchange=e=>{VP=e.target.value;R();};
+  const iq=document.getElementById("inp-q");if(iq)iq.oninput=e=>{VQ=e.target.value;R();};
+  const bsv=document.getElementById("btn-sv");
+  if(bsv)bsv.onclick=()=>{
+    const pr=PRD.find(p=>p.id===+VP),q=+VQ;
+    if(!pr||!q||q<=0){alert("Choisissez un produit et saisissez une quantité.");return;}
+    if(pr.stk<q){alert(`⚠️ Stock insuffisant ! Disponible : ${pr.stk} ${pr.u}(s)`);return;}
+    VNT.push({id:Date.now(),pid:pr.id,nom:pr.nom,qte:q,pu:pr.pv,tot:pr.pv*q,ven:USR.nom,dt:TD(),h:NH()});
+    PRD=PRD.map(p=>p.id===pr.id?{...p,stk:p.stk-q}:p);
+    savePrd();saveVnt();VOK=true;R();
+    setTimeout(()=>{VOK=false;VV="liste";R();},2000);
+  };
+
+  // ── COMPTE
+  const bwa=document.getElementById("btn-wa");
+  if(bwa)bwa.onclick=()=>{
+    const caT=VNT.reduce((s,v)=>s+v.tot,0);
+    const ben=VNT.reduce((s,v)=>{const p=PRD.find(pr=>pr.id===v.pid);return s+(p?(p.pv-p.pa)*v.qte:0);},0);
+    const vJ=VNT.filter(v=>v.dt===TD());
+    const caJ=vJ.reduce((s,v)=>s+v.tot,0);
+    const alC=PRD.filter(p=>nv(p).lb!=="Bon");
+    const num=(CFG.waNum||WA).replace(/[\s\+\-]/g,"");
+    const msg=
+`🛒 *RAPPORT TRUEGESTION*
+📅 ${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+🏪 ${gNom()}
+
+💰 *CA du jour :* ${F(caJ)}
+📈 *CA total :* ${F(caT)}
+📊 *Bénéfice brut :* ${F(ben)}
+🧾 *Ventes aujourd'hui :* ${vJ.length} transaction(s)
+🧾 *Ventes totales :* ${VNT.length} transaction(s)
+
+⚠️ *Alertes stock (${alC.length}) :*
+${alC.length===0?"✅ Aucune alerte":alC.map(p=>`• ${p.nom} → ${p.stk} ${p.u}(s) [${nv(p).lb}]`).join("\n")}
+
+_Envoyé automatiquement par TrueGestion_`;
+    const url="https://wa.me/"+num+"?text="+encodeURIComponent(msg);
+    window.open(url,"_blank");
+  };
+  // Modifier nom structure
+  const bes=document.getElementById("btn-es");if(bes)bes.onclick=()=>{const z=document.getElementById("ez");if(z)z.style.display=z.style.display==="none"?"block":"none";};
+  const bss2=document.getElementById("btn-ss2");
+  if(bss2)bss2.onclick=()=>{const v=(document.getElementById("inp-ns")?.value||"").trim();if(!v){alert("Veuillez saisir un nom.");return;}sNom(v);alert("✅ Nom mis à jour !");R();};
+  // Configuration
+  const bcfg=document.getElementById("btn-cfg");
+  if(bcfg)bcfg.onclick=()=>{
+    CFG.waNum=document.getElementById("cfg-wa")?.value||CFG.waNum;
+    CFG.heureAlerte=document.getElementById("cfg-h")?.value||CFG.heureAlerte;
+    CFG.devise=document.getElementById("cfg-d")?.value||CFG.devise;
+    saveCfg();alert("✅ Configuration enregistrée !");R();
+  };
+  // Licence
+  const balc=document.getElementById("btn-alc");
+  if(balc)balc.onclick=async()=>{const c=document.getElementById("inp-lc").value,ok=await valLic(c),er=document.getElementById("lc-err");if(ok){localStorage.setItem("tg_l","ok");alert("✅ Licence activée !");R();}else{er.textContent="❌ Code invalide.";er.style.display="block";}};
+  const ilc=document.getElementById("inp-lc");if(ilc)ilc.oninput=fIC;
+
+  // ── GESTION UTILISATEURS
+  const bgu=document.getElementById("btn-gu");if(bgu)bgu.onclick=()=>{UV="users";R();};
+  const bbku=document.getElementById("btn-bk-u");if(bbku)bbku.onclick=()=>{UV=UV==="users"?"liste":"users";US=null;R();};
+  const bnu=document.getElementById("btn-nu");if(bnu)bnu.onclick=()=>{UV="addUser";US=null;R();};
+  // Modifier utilisateur
+  document.querySelectorAll(".eu").forEach(b=>{b.onclick=()=>{US=CMP.find(c=>c.id===+b.dataset.id);UV="editUser";R();};});
+  // Supprimer utilisateur
+  document.querySelectorAll(".du").forEach(b=>{
+    b.onclick=()=>{
+      const u=CMP.find(c=>c.id===+b.dataset.id);
+      if(!u)return;
+      if(!confirm(`Supprimer "${u.nom}" ?`))return;
+      CMP=CMP.filter(c=>c.id!==+b.dataset.id);saveCmp();R();
+    };
+  });
+  // Sauvegarder utilisateur
+  const bsu=document.getElementById("btn-su");
+  if(bsu)bsu.onclick=()=>{
+    const nom=(document.getElementById("u-nom")?.value||"").trim();
+    const tel=(document.getElementById("u-tel")?.value||"").trim();
+    const code=(document.getElementById("u-code")?.value||"").trim();
+    const niv=+document.getElementById("u-niv")?.value;
+    if(!nom||!tel||!code){alert("Tous les champs sont obligatoires.");return;}
+    const roles=["","Vendeur","Gestionnaire","Administrateur"];
+    if(UV==="editUser"&&US){
+      CMP=CMP.map(c=>c.id===US.id?{...c,nom,tel,code,niv,role:roles[niv]}:c);
+      if(USR.id===US.id)USR={...USR,nom,tel,niv,role:roles[niv]};
+    }else{
+      if(CMP.find(c=>c.tel===tel)){alert("Ce numéro est déjà utilisé.");return;}
+      CMP.push({id:Date.now(),nom,tel,code,niv,role:roles[niv]});
+    }
+    saveCmp();UV="users";US=null;R();
+  };
+}
+
+R();
+
+// ── PWA : SERVICE WORKER INLINE (via Blob) ────────────────────────────────────
+(function(){
+  const swCode = `
+const CACHE = "tg-v2";
+const FILES = [location.href];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  self.skipWaiting();
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener("fetch", e => {
+  e.respondWith(
+    caches.match(e.request).then(cached => cached || fetch(e.request).then(resp => {
+      if(resp && resp.status===200){
+        const clone=resp.clone();
+        caches.open(CACHE).then(c=>c.put(e.request,clone));
+      }
+      return resp;
+    }).catch(()=>caches.match(FILES[0])))
+  );
+});
+  `;
+  if("serviceWorker" in navigator){
+    const blob = new Blob([swCode], {type:"application/javascript"});
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl, {scope:"./"})
+      .then(()=>console.log("✅ TrueGestion PWA active"))
+      .catch(e=>console.warn("SW:",e));
+  }
+})();
+
+// ── PWA : BANNIÈRE D'INSTALLATION ─────────────────────────────────────────────
+let _prompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  _prompt = e;
+  setTimeout(()=>{
+    const b = document.getElementById("pwa-banner");
+    if(b) b.style.display = "flex";
+  }, 4000);
+});
+window.addEventListener("appinstalled", ()=>{
+  const b = document.getElementById("pwa-banner");
+  if(b) b.style.display = "none";
+  _prompt = null;
+});
+window._installPWA = function(){
+  if(_prompt){
+    _prompt.prompt();
+    _prompt.userChoice.then(()=>{
+      _prompt = null;
+      const b = document.getElementById("pwa-banner");
+      if(b) b.style.display = "none";
+    });
+  }
+};
+</script>
+
+<!-- BANNIÈRE INSTALLATION PWA -->
+<div id="pwa-banner" style="display:none;position:fixed;bottom:74px;left:0;right:0;z-index:9999;padding:0 12px;">
+  <div style="background:#1B6B3A;color:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 24px rgba(0,0,0,.3);max-width:430px;margin:0 auto;width:100%">
+    <div style="font-size:26px;flex-shrink:0">📲</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-weight:700;font-size:13px;font-family:Georgia,serif">Installer TrueGestion</div>
+      <div style="font-size:11px;color:#86EFAC;margin-top:2px;font-family:Georgia,serif">Accès rapide depuis votre écran d'accueil</div>
+    </div>
+    <button onclick="window._installPWA()" style="background:#fff;color:#1B6B3A;border:none;border-radius:9px;padding:8px 13px;font-weight:700;font-size:12px;cursor:pointer;font-family:Georgia,serif;flex-shrink:0">Installer</button>
+    <button onclick="document.getElementById('pwa-banner').style.display='none'" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:9px;padding:8px 10px;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0">✕</button>
+  </div>
+</div>
+
+</body>
+</html>
